@@ -1,4 +1,4 @@
-import type { ApiComponent, CatalogComponent, ComponentCategory, Game } from '../types/domain'
+import type { ApiComponent, ApiComputerBuild, CatalogComponent, ComponentCategory, Game } from '../types/domain'
 export const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
 const categories: Record<number,ComponentCategory> = {0:'CPU',1:'GPU',2:'Motherboard',3:'Memory',4:'Storage',5:'Power Supply',6:'Case',7:'CPU Cooler'}
 const numericSpec=(c:ApiComponent,k:string)=>{const n=Number(c.specifications?.[k]);return Number.isFinite(n)&&n>0?n:undefined}
@@ -16,3 +16,7 @@ async function request<T>(path:string,init?:RequestInit):Promise<T>{
 }
 export async function fetchCatalogs(){const [g,c]=await Promise.all([request<any[]>('/games'),request<ApiComponent[]>('/components')]);return{games:g.map(adaptGame),catalog:c.map(adaptComponent)}}
 export function postJson<T>(path:string,body:unknown){return request<T>(path,{method:'POST',body:JSON.stringify(body)})}
+export type BuildTipsPayload={tips:{category:string;title:string;advice:string}[];isAiGenerated:boolean}
+export function fetchBuildTips(build:ApiComputerBuild,context:{purpose?:string;targetResolution?:string;warnings?:string[];unverifiedChecks?:string[]}={}){
+ return postJson<BuildTipsPayload>('/builds/tips',{build,...context})
+}

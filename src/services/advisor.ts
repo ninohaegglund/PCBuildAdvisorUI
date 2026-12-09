@@ -1,4 +1,4 @@
-import type { Build, BuildRequest, CatalogComponent, CompatibilityIssue } from '../types/domain'
+import type { ApiComputerBuild, Build, BuildRequest, CatalogComponent, CompatibilityIssue } from '../types/domain'
 import { postJson } from './api'
 const modeNumbers={game:0,custom:1,manual:2} as const
 const purposes:Record<string,number>={Gaming:0,Streaming:1,'Content creation':2,'Work / school':3,Development:4,'AI / ML':5}
@@ -16,7 +16,7 @@ export function adaptRecommendation(r:Response,request:BuildRequest):Build{
  const components:Build['components']={}
  for(const [field,category] of entries){const value=r.build?.[field];const part=Array.isArray(value)?value[0]:value;if(part)components[category]=adaptPart(part)}
  const total=r.estimatedTotal??null
- return{id:String(r.build?.id||Date.now()),title:request.mode==='custom'?'Your tailored setup':'Your game-ready setup',subtitle:request.mode==='custom'?(request.useCase||'Everyday')+' focused · '+(request.performanceGoal||'Balanced'):(request.resolution||'1440p')+' gaming · '+(request.performanceGoal||'Balanced'),components,issues:toIssues(r),total,estimate:total==null?'An estimated total is unavailable because one or more prices are unknown.':'Estimated component total from the API catalog.'}
+ return{id:String(r.build?.id||Date.now()),title:request.mode==='custom'?'Your tailored setup':'Your game-ready setup',subtitle:request.mode==='custom'?(request.useCase||'Everyday')+' focused · '+(request.performanceGoal||'Balanced'):(request.resolution||'1440p')+' gaming · '+(request.performanceGoal||'Balanced'),components,issues:toIssues(r),total,estimate:total==null?'An estimated total is unavailable because one or more prices are unknown.':'Estimated component total from the API catalog.',apiBuild:r.build as ApiComputerBuild,evaluation:{warnings:r.warnings||[],unverifiedChecks:r.unverifiedChecks||[]}}
 }
 export async function generateBuild(r:BuildRequest):Promise<Build>{
  const p:Record<string,unknown>={mode:modeNumbers[r.mode],gameIds:r.mode==='game'?(r.games||[]):[],performanceGoal:goal(r.performanceGoal)}
